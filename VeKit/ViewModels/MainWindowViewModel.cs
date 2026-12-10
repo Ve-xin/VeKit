@@ -74,6 +74,13 @@ namespace VeKit.ViewModels
                 },
                 new()
                 {
+                    Name = "阿超钓鱼",
+                    Tag = "Fishing",
+                    IconResourceKey = "VeKit.Icon.Fishing",
+                    IconGeometry = TryFindIcon("VeKit.Icon.Fishing"),
+                },
+                new()
+                {
                     Name = "设置",
                     Tag = "Settings",
                     IconResourceKey = "VeKit.Icon.Settings",

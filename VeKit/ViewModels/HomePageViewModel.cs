@@ -423,8 +423,26 @@ namespace VeKit.ViewModels
             UpdateTaskStatus();
         }
 
-        [RelayCommand(CanExecute = nameof(CanRunTasks))]
-        private async Task RunSelectedTasksAsync()
+        public bool CanRunFishingTask() =>
+            !IsScanning && !IsRunningTasks &&
+            Devices.Any(d => d.IsConnected && d.Controller is not null);
+
+        public Task RunFishingTaskAsync()
+        {
+            var fishingTask = Tasks.FirstOrDefault(t =>
+                string.Equals(t.PipelineEntry, AppConstants.FishingEntry, StringComparison.Ordinal));
+            if (fishingTask is null)
+            {
+                AddLog("未找到阿超钓鱼任务定义。", LogLevel.Error);
+                return Task.CompletedTask;
+            }
+
+            return RunSpecificTasksAsync([fishingTask]);
+        }
+
+        public void RequestStopTasks() => _taskBatchRunner.RequestStop();
+
+        private async Task RunSpecificTasksAsync(System.Collections.Generic.IReadOnlyList<TaskItem> selected)
         {
             if (IsScanning || IsRunningTasks)
                 return;
@@ -435,6 +453,7 @@ namespace VeKit.ViewModels
                 AddLog("未找到已连接设备，无法执行任务。", LogLevel.Warning);
                 return;
             }
+
             var bundlePath = _pathProvider.TemplateDirectory;
             if (string.IsNullOrWhiteSpace(bundlePath) || !Directory.Exists(bundlePath))
             {
@@ -442,7 +461,6 @@ namespace VeKit.ViewModels
                 return;
             }
 
-            var selected = Tasks.Where(t => t.IsSelected && !string.IsNullOrEmpty(t.PipelineEntry)).ToList();
             if (selected.Count == 0)
             {
                 AddLog("未勾选任何任务。", LogLevel.Warning);
@@ -476,6 +494,13 @@ namespace VeKit.ViewModels
                 IsRunningTasks = false;
                 UpdateTaskStatus();
             }
+        }
+
+        [RelayCommand(CanExecute = nameof(CanRunTasks))]
+        private async Task RunSelectedTasksAsync()
+        {
+            var selected = Tasks.Where(t => t.IsSelected && !string.IsNullOrEmpty(t.PipelineEntry)).ToList();
+            await RunSpecificTasksAsync(selected);
         }
 
         [RelayCommand(CanExecute = nameof(CanStopTasks))]

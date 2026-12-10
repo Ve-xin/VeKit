@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using VeKit.Models;
+using VeKit.Services.Fishing;
 
 namespace VeKit.Services
 {
@@ -14,6 +15,7 @@ namespace VeKit.Services
         private readonly ILogService _logService;
         private readonly IDispatcherService _dispatcher;
         private readonly IMaaTaskSessionFactory _sessionFactory;
+        private readonly IFishingBotService? _fishingBotService;
         private readonly object _stateSync = new();
         private readonly Stopwatch _taskStopwatch = new();
         private readonly Stopwatch _batchStopwatch = new();
@@ -57,11 +59,13 @@ namespace VeKit.Services
         public TaskBatchRunner(
             ILogService logService,
             IDispatcherService dispatcher,
-            IMaaTaskSessionFactory sessionFactory)
+            IMaaTaskSessionFactory sessionFactory,
+            IFishingBotService? fishingBotService = null)
         {
             _logService = logService ?? throw new ArgumentNullException(nameof(logService));
             _dispatcher = dispatcher ?? throw new ArgumentNullException(nameof(dispatcher));
             _sessionFactory = sessionFactory ?? throw new ArgumentNullException(nameof(sessionFactory));
+            _fishingBotService = fishingBotService;
         }
 
         public Task RunBatchAsync(IDeviceController controller, string bundlePath, IReadOnlyList<TaskItem> selectedTasks)
@@ -230,35 +234,39 @@ namespace VeKit.Services
             tickerCts = new CancellationTokenSource();
             var tickerTask = RunElapsedTickerAsync(batchExecutionId, tickerCts.Token);
 
-            NotifyStatusMessage("正在加载 Bundle...");
+            var hasMaaTasks = selected.Any(t => !IsFishingTask(t));
+            NotifyStatusMessage(hasMaaTasks ? "正在加载 Bundle..." : "正在初始化钓鱼任务...");
             _logService.Log($"准备执行 {selected.Count} 个任务，Bundle = {bundlePath}");
 
             try
             {
-                try
+                if (hasMaaTasks)
                 {
-                    service = await _sessionFactory.CreateAsync(controller, bundlePath);
-                    lock (_stateSync)
+                    try
                     {
-                        _activeService = service;
+                        service = await _sessionFactory.CreateAsync(controller, bundlePath);
+                        lock (_stateSync)
+                        {
+                            _activeService = service;
+                        }
                     }
-                }
-                catch (Exception ex)
-                {
-                    foreach (var execution in batchExecutions)
+                    catch (Exception ex)
                     {
-                        execution.SetProgressText("—");
-                        execution.SetElapsedText("00:00");
-                        execution.TrySetStatus(TaskRunStatus.Failed);
+                        foreach (var execution in batchExecutions)
+                        {
+                            execution.SetProgressText("—");
+                            execution.SetElapsedText("00:00");
+                            execution.TrySetStatus(TaskRunStatus.Failed);
+                        }
+                        NotifyStatusMessage($"Bundle 加载失败：{ex.Message}");
+                        _logService.Log($"Bundle 加载失败：{ex.Message}", LogLevel.Error, exception: ex, source: nameof(TaskBatchRunner));
+                        return;
                     }
-                    NotifyStatusMessage($"Bundle 加载失败：{ex.Message}");
-                    _logService.Log($"Bundle 加载失败：{ex.Message}", LogLevel.Error, exception: ex, source: nameof(TaskBatchRunner));
-                    return;
-                }
 
-                messageHandler = (msg, details) =>
-                    _dispatcher.BeginInvoke(() => HandleMaaMessage(msg, details, batchExecutionId));
-                service.OnMessage += messageHandler;
+                    messageHandler = (msg, details) =>
+                        _dispatcher.BeginInvoke(() => HandleMaaMessage(msg, details, batchExecutionId));
+                    service.OnMessage += messageHandler;
+                }
 
                 for (var index = 0; index < selected.Count; index++)
                 {
@@ -287,7 +295,26 @@ namespace VeKit.Services
                     bool ok;
                     try
                     {
-                        ok = await service.RunAsync(task.PipelineEntry, ct);
+                        if (IsFishingTask(task))
+                        {
+                            if (_fishingBotService is null)
+                                throw new InvalidOperationException("钓鱼任务服务未注册。");
+
+                            ok = await _fishingBotService.RunAsync(
+                                controller,
+                                bundlePath,
+                                onProgress: pct => _dispatcher.BeginInvoke(() => SetProgress(execution, pct)),
+                                onStatus: statusMsg => _dispatcher.BeginInvoke(() => NotifyStatusMessage(statusMsg)),
+                                ct: ct);
+                        }
+                        else
+                        {
+                            ok = await service!.RunAsync(task.PipelineEntry, ct);
+                        }
+                    }
+                    catch (OperationCanceledException) when (ct.IsCancellationRequested)
+                    {
+                        ok = false;
                     }
                     finally
                     {
@@ -566,6 +593,9 @@ namespace VeKit.Services
 
             NotifyMetricsChanged(execution.BatchExecutionId);
         }
+
+        private static bool IsFishingTask(TaskItem task)
+            => string.Equals(task.PipelineEntry, AppConstants.FishingEntry, StringComparison.Ordinal);
 
         private void NotifyStateChanged() => StateChanged?.Invoke();
         private void NotifyMetricsChanged(Guid batchId) => MetricsChanged?.Invoke(batchId);

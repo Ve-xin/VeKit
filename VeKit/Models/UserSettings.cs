@@ -12,6 +12,8 @@ namespace VeKit.Models
 
         public string? AcceptedAgreementVersion { get; set; }
 
+        public FishingSettings Fishing { get; set; } = FishingSettings.CreateDefault();
+
         public static UserSettings CreateDefault() => new();
     }
 }

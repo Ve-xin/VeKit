@@ -1,0 +1,620 @@
+<UserControl x:Class="VeKit.Pages.FishingPage"
+             x:Name="RootPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:controls="clr-namespace:VeKit.Controls"
+             mc:Ignorable="d"
+             d:DesignHeight="640" d:DesignWidth="840">
+
+    <Grid Background="Transparent">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="16">
+
+                <!-- 顶部控制卡片 -->
+                <Border Style="{StaticResource CardBorder}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <Border Grid.Row="0" Padding="16,14,16,12"
+                                BorderBrush="{DynamicResource VeKit.Divider}"
+                                BorderThickness="0,0,0,1">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="阿超钓鱼" Style="{StaticResource CardTitle}"/>
+                                    <TextBlock Text="{Binding StatusSummary}"
+                                               Margin="10,0,0,0"
+                                               Style="{StaticResource CardSubTitle}"/>
+                                </StackPanel>
+
+                                <TextBlock Grid.Column="1"
+                                           Text="{Binding TargetDeviceText}"
+                                           Style="{StaticResource CardSubTitle}"/>
+                            </Grid>
+                        </Border>
+
+                        <Grid Grid.Row="1" Margin="16,12,16,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="目标轮次" Style="{StaticResource FieldLabel}" Margin="0,0,8,0"/>
+                                <TextBox Text="{Binding TargetCyclesText, UpdateSourceTrigger=PropertyChanged}"
+                                         Width="72" Height="30" Padding="8,4" VerticalContentAlignment="Center"/>
+                                <TextBlock Text="轮" Style="{StaticResource HintText}" Margin="6,0,0,0"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="20,0,0,0">
+                                <TextBlock Text="开局长按" Style="{StaticResource FieldLabel}" Margin="0,0,8,0"/>
+                                <TextBox Text="{Binding HoldMsText, UpdateSourceTrigger=PropertyChanged}"
+                                         Width="82" Height="30" Padding="8,4" VerticalContentAlignment="Center"/>
+                                <TextBlock Text="ms（换竿主调）" Style="{StaticResource HintText}" Margin="6,0,0,0"/>
+                            </StackPanel>
+
+                            <Button Grid.Column="3"
+                                    Content="停止钓鱼"
+                                    Style="{StaticResource DangerButton}"
+                                    Command="{Binding StopFishingCommand}"
+                                    Margin="0,0,8,0"/>
+
+                            <Button Grid.Column="4"
+                                    Style="{StaticResource PrimaryButton}"
+                                    Padding="14,0"
+                                    Command="{Binding StartFishingCommand}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Width="12" Height="12"
+                                          Fill="{DynamicResource VeKit.TextOnPrimary}"
+                                          Stretch="Uniform"
+                                          VerticalAlignment="Center"
+                                          Data="M8 5v14l11-7z"/>
+                                    <TextBlock Text="开始钓鱼" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+
+                        <Border Grid.Row="2"
+                                Margin="16,0,16,16"
+                                Padding="12,10"
+                                Background="{DynamicResource VeKit.WarningSoft}"
+                                BorderBrush="{DynamicResource VeKit.WarningBorder}"
+                                BorderThickness="1"
+                                CornerRadius="6">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Width="16" Height="16" CornerRadius="8"
+                                        Background="{DynamicResource VeKit.Warning}"
+                                        VerticalAlignment="Top" Margin="0,1,0,0">
+                                    <TextBlock Text="!"
+                                               Foreground="{DynamicResource VeKit.TextOnPrimary}"
+                                               FontSize="11"
+                                               FontWeight="Bold"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Grid.Column="1"
+                                           Margin="8,0,0,0"
+                                           FontSize="12"
+                                           LineHeight="18"
+                                           Foreground="{DynamicResource VeKit.WarningText}"
+                                           TextWrapping="Wrap"
+                                           Text="开始前请先在「主页」连接模拟器，并将游戏停留在钓鱼界面。已适配 1280×720 / 1600×900 等 16:9 横屏分辨率（所有参数坐标以 1600×900 为基准自动换算）。"/>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- 参数配置卡片 -->
+                <Border Style="{StaticResource CardBorder}" Margin="0,12,0,0">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <Border Grid.Row="0" Padding="16,14,16,12"
+                                BorderBrush="{DynamicResource VeKit.Divider}"
+                                BorderThickness="0,0,0,1">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="钓鱼参数" Style="{StaticResource CardTitle}"/>
+                                    <TextBlock Text="点击「保存参数」或「开始钓鱼」自动写入配置文件"
+                                               Margin="10,0,0,0"
+                                               Style="{StaticResource CardSubTitle}"/>
+                                </StackPanel>
+
+                                <TextBlock Grid.Column="1"
+                                           Text="{Binding ConfigStatusText}"
+                                           FontSize="12"
+                                           Foreground="{DynamicResource VeKit.SuccessText}"
+                                           VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+
+                        <TabControl Grid.Row="1" Margin="16,12,16,8" Background="Transparent" BorderThickness="0">
+                            <!-- Tab 1: 时序与频率 -->
+                            <TabItem Header="时序与频率">
+                                <Grid Margin="0,12,0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="24"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="时序参数" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource VeKit.TextTertiary}" Margin="0,0,0,8"/>
+
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="120"/>
+                                                <ColumnDefinition Width="100"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="抛竿 → 提竿" Style="{StaticResource FieldLabel}"/>
+                                            <TextBox Grid.Column="1" Text="{Binding CastToLiftMsText, UpdateSourceTrigger=PropertyChanged}" Height="28" Padding="6,3" VerticalContentAlignment="Center"/>
+                                            <TextBlock Grid.Column="2" Text="ms" Style="{StaticResource HintText}" Margin="8,0,0,0"/>
+                                        </Grid>
+
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="120"/>
+                                                <ColumnDefinition Width="100"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="提竿 → 长按" Style="{StaticResource FieldLabel}"/>
+                                            <TextBox Grid.Column="1" Text="{Binding LiftToHoldMsText, UpdateSourceTrigger=PropertyChanged}" Height="28" Padding="6,3" VerticalContentAlignment="Center"/>
+                                            <TextBlock Grid.Column="2" Text="ms" Style="{StaticResource HintText}" Margin="8,0,0,0"/>
+                                        </Grid>
+
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="120"/>
+                                                <ColumnDefinition Width="100"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="读图微调间隔" Style="{StaticResource FieldLabel}"/>
+                                            <TextBox Grid.Column="1" Text="{Binding AdjustEveryMsText, UpdateSourceTrigger=PropertyChanged}" Height="28" Padding="6,3" VerticalContentAlignment="Center"/>
+                                            <TextBlock Grid.Column="2" Text="ms（含 QTE 检测）" Style="{StaticResource HintText}" Margin="8,0,0,0"/>
+                                        </Grid>
+
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="120"/>
+                                                <ColumnDefinition Width="100"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="抛竿校验等待" Style="{StaticResource FieldLabel}"/>
+                                            <TextBox Grid.Column="1" Text="{Binding CastVerifyMsText, UpdateSourceTrigger=PropertyChanged}" Height="28" Padding="6,3" VerticalContentAlignment="Center"/>
+                                            <TextBlock Grid.Column="2" Text="ms" Style="{StaticResource HintText}" Margin="8,0,0,0"/>
+                                        </Grid>
+
+                                        <Grid Margin="0,0,0,4">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="120"/>
+                                                <ColumnDefinition Width="100"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="等结算超时" Style="{StaticResource FieldLabel}"/>
+                                            <TextBox Grid.Column="1" Text="{Binding SettleTimeoutSecondsText, UpdateSourceTrigger=PropertyChanged}" Height="28" Padding="6,3" VerticalContentAlignment="Center"/>
+                                            <TextBlock Grid.Column="2" Text="s" Style="{StaticResource HintText}" Margin="8,0,0,0"/>
+                                        </Grid>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="频率参数" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource VeKit.TextTertiary}" Margin="0,0,0,8"/>
+
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="120"/>
+                                                <ColumnDefinition Width="100"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="主力点击频率" Style="{StaticResource FieldLabel}"/>
+                                            <TextBox Grid.Column="1" Text="{Binding ClickPerSecText, UpdateSourceTrigger=PropertyChanged}" Height="28" Padding="6,3" VerticalContentAlignment="Center"/>
+                                            <TextBlock Grid.Column="2" Text="次/秒" Style="{StaticResource HintText}" Margin="8,0,0,0"/>
+                                        </Grid>
+
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="120"/>
+                                                <ColumnDefinition Width="100"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="单次点击按住" Style="{StaticResource FieldLabel}"/>
+                                            <TextBox Grid.Column="1" Text="{Binding ClickMsText, UpdateSourceTrigger=PropertyChanged}" Height="28" Padding="6,3" VerticalContentAlignment="Center"/>
+                                            <TextBlock Grid.Column="2" Text="ms" Style="{StaticResource HintText}" Margin="8,0,0,0"/>
+                                        </Grid>
+
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="120"/>
+                                                <ColumnDefinition Width="100"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="摆杆间隔" Style="{StaticResource FieldLabel}"/>
+                                            <TextBox Grid.Column="1" Text="{Binding SwingPeriodMsText, UpdateSourceTrigger=PropertyChanged}" Height="28" Padding="6,3" VerticalContentAlignment="Center"/>
+                                            <TextBlock Grid.Column="2" Text="ms（独立节奏）" Style="{StaticResource HintText}" Margin="8,0,0,0"/>
+                                        </Grid>
+
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="120"/>
+                                                <ColumnDefinition Width="100"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="收线上滑间隔" Style="{StaticResource FieldLabel}"/>
+                                            <TextBox Grid.Column="1" Text="{Binding ReelSwipeMsText, UpdateSourceTrigger=PropertyChanged}" Height="28" Padding="6,3" VerticalContentAlignment="Center"/>
+                                            <TextBlock Grid.Column="2" Text="ms" Style="{StaticResource HintText}" Margin="8,0,0,0"/>
+                                        </Grid>
+
+                                        <Grid Margin="0,0,0,4">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="120"/>
+                                                <ColumnDefinition Width="100"/>
+                                                <ColumnDefinition Width="10"/>
+                                                <ColumnDefinition Width="80"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="摆杆时长 / 幅度" Style="{StaticResource FieldLabel}"/>
+                                            <TextBox Grid.Column="1" Text="{Binding SwingMsText, UpdateSourceTrigger=PropertyChanged}" Height="28" Padding="6,3" VerticalContentAlignment="Center" ToolTip="单次滑动时长 ms"/>
+                                            <TextBlock Grid.Column="2" Text="/" Style="{StaticResource HintText}" HorizontalAlignment="Center"/>
+                                            <TextBox Grid.Column="3" Text="{Binding SwingDxText, UpdateSourceTrigger=PropertyChanged}" Height="28" Padding="6,3" VerticalContentAlignment="Center" ToolTip="左右滑动幅度 px"/>
+                                            <TextBlock Grid.Column="4" Text="ms / px" Style="{StaticResource HintText}" Margin="6,0,0,0"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Grid>
+                            </TabItem>
+
+                            <!-- Tab 2: 补偿与力度条 -->
+                            <TabItem Header="补偿与力度条">
+                                <Grid Margin="0,12,0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="24"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0">
+                                        <CheckBox Content="启用力度条自动补偿（偏高停手降压 + 偏低增压）"
+                                                  IsChecked="{Binding CompEnabled, Mode=TwoWay}"
+                                                  FontSize="12.5"
+                                                  Foreground="{DynamicResource VeKit.TextPrimary}"
+                                                  Margin="0,0,0,10"/>
+
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="120"/>
+                                                <ColumnDefinition Width="100"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="偏高阈值" Style="{StaticResource FieldLabel}"/>
+                                            <TextBox Grid.Column="1" Text="{Binding HighPxText, UpdateSourceTrigger=PropertyChanged}" Height="28" Padding="6,3" VerticalContentAlignment="Center"/>
+                                            <TextBlock Grid.Column="2" Text="px（达到即停手）" Style="{StaticResource HintText}" Margin="8,0,0,0"/>
+                                        </Grid>
+
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="120"/>
+                                                <ColumnDefinition Width="100"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="偏低阈值" Style="{StaticResource FieldLabel}"/>
+                                            <TextBox Grid.Column="1" Text="{Binding LowPxText, UpdateSourceTrigger=PropertyChanged}" Height="28" Padding="6,3" VerticalContentAlignment="Center"/>
+                                            <TextBlock Grid.Column="2" Text="px（低于切增压）" Style="{StaticResource HintText}" Margin="8,0,0,0"/>
+                                        </Grid>
+
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="120"/>
+                                                <ColumnDefinition Width="100"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="降压停手时长" Style="{StaticResource FieldLabel}"/>
+                                            <TextBox Grid.Column="1" Text="{Binding PauseSecondsText, UpdateSourceTrigger=PropertyChanged}" Height="28" Padding="6,3" VerticalContentAlignment="Center"/>
+                                            <TextBlock Grid.Column="2" Text="s" Style="{StaticResource HintText}" Margin="8,0,0,0"/>
+                                        </Grid>
+
+                                        <Grid Margin="0,0,0,4">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="120"/>
+                                                <ColumnDefinition Width="100"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="降压冷却" Style="{StaticResource FieldLabel}"/>
+                                            <TextBox Grid.Column="1" Text="{Binding PauseCooldownSecondsText, UpdateSourceTrigger=PropertyChanged}" Height="28" Padding="6,3" VerticalContentAlignment="Center"/>
+                                            <TextBlock Grid.Column="2" Text="s" Style="{StaticResource HintText}" Margin="8,0,0,0"/>
+                                        </Grid>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="增压与识别阈值" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource VeKit.TextTertiary}" Margin="0,0,0,8"/>
+
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="120"/>
+                                                <ColumnDefinition Width="100"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="增压频率（0关）" Style="{StaticResource FieldLabel}"/>
+                                            <TextBox Grid.Column="1" Text="{Binding BoostCpsText, UpdateSourceTrigger=PropertyChanged}" Height="28" Padding="6,3" VerticalContentAlignment="Center"/>
+                                            <TextBlock Grid.Column="2" Text="次/秒" Style="{StaticResource HintText}" Margin="8,0,0,0"/>
+                                        </Grid>
+
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="120"/>
+                                                <ColumnDefinition Width="100"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="增压持续时长" Style="{StaticResource FieldLabel}"/>
+                                            <TextBox Grid.Column="1" Text="{Binding BoostSecondsText, UpdateSourceTrigger=PropertyChanged}" Height="28" Padding="6,3" VerticalContentAlignment="Center"/>
+                                            <TextBlock Grid.Column="2" Text="s（仍偏低自动续期）" Style="{StaticResource HintText}" Margin="8,0,0,0"/>
+                                        </Grid>
+
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="120"/>
+                                                <ColumnDefinition Width="100"/>
+                                                <ColumnDefinition Width="10"/>
+                                                <ColumnDefinition Width="80"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="竖线 / 安全上限" Style="{StaticResource FieldLabel}"/>
+                                            <TextBox Grid.Column="1" Text="{Binding ThrLineText, UpdateSourceTrigger=PropertyChanged}" Height="28" Padding="6,3" VerticalContentAlignment="Center"/>
+                                            <TextBlock Grid.Column="2" Text="/" Style="{StaticResource HintText}" HorizontalAlignment="Center"/>
+                                            <TextBox Grid.Column="3" Text="{Binding SafeMaxText, UpdateSourceTrigger=PropertyChanged}" Height="28" Padding="6,3" VerticalContentAlignment="Center"/>
+                                            <TextBlock Grid.Column="4" Text="px" Style="{StaticResource HintText}" Margin="6,0,0,0"/>
+                                        </Grid>
+
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="120"/>
+                                                <ColumnDefinition Width="100"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="模板匹配阈值" Style="{StaticResource FieldLabel}"/>
+                                            <TextBox Grid.Column="1" Text="{Binding TemplateThresholdText, UpdateSourceTrigger=PropertyChanged}" Height="28" Padding="6,3" VerticalContentAlignment="Center"/>
+                                            <TextBlock Grid.Column="2" Text="默认 0.72" Style="{StaticResource HintText}" Margin="8,0,0,0"/>
+                                        </Grid>
+
+                                        <Grid Margin="0,0,0,4">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="120"/>
+                                                <ColumnDefinition Width="100"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="鱼饵面板判定" Style="{StaticResource FieldLabel}"/>
+                                            <TextBox Grid.Column="1" Text="{Binding PanelCreamThresholdText, UpdateSourceTrigger=PropertyChanged}" Height="28" Padding="6,3" VerticalContentAlignment="Center"/>
+                                            <TextBlock Grid.Column="2" Text="米色占比，默认 0.18" Style="{StaticResource HintText}" Margin="8,0,0,0"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Grid>
+                            </TabItem>
+
+                            <!-- Tab 3: 坐标与轨迹 -->
+                            <TabItem Header="坐标与轨迹">
+                                <Grid Margin="0,12,0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="24"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="点击坐标（x,y · 1600×900 基准）" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource VeKit.TextTertiary}" Margin="0,0,0,8"/>
+
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="120"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="提竿按钮" Style="{StaticResource FieldLabel}"/>
+                                            <TextBox Grid.Column="1" Text="{Binding LiftPointText, UpdateSourceTrigger=PropertyChanged}" Height="28" Padding="6,3" VerticalContentAlignment="Center"/>
+                                        </Grid>
+
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="120"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="收线按钮" Style="{StaticResource FieldLabel}"/>
+                                            <TextBox Grid.Column="1" Text="{Binding ReelPointText, UpdateSourceTrigger=PropertyChanged}" Height="28" Padding="6,3" VerticalContentAlignment="Center"/>
+                                        </Grid>
+
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="120"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="再钓一次" Style="{StaticResource FieldLabel}"/>
+                                            <TextBox Grid.Column="1" Text="{Binding AgainPointText, UpdateSourceTrigger=PropertyChanged}" Height="28" Padding="6,3" VerticalContentAlignment="Center"/>
+                                        </Grid>
+
+                                        <Grid Margin="0,0,0,4">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="120"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="点击式抛竿" Style="{StaticResource FieldLabel}"/>
+                                            <TextBox Grid.Column="1" Text="{Binding CastTapPointText, UpdateSourceTrigger=PropertyChanged}" Height="28" Padding="6,3" VerticalContentAlignment="Center"/>
+                                        </Grid>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="鱼饵与滑动轨迹（x1,y1,x2,y2,ms）" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource VeKit.TextTertiary}" Margin="0,0,0,8"/>
+
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="120"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="鱼饵大图标" Style="{StaticResource FieldLabel}"/>
+                                            <TextBox Grid.Column="1" Text="{Binding BaitIconPointText, UpdateSourceTrigger=PropertyChanged}" Height="28" Padding="6,3" VerticalContentAlignment="Center"/>
+                                        </Grid>
+
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="120"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="摆杆盘中心" Style="{StaticResource FieldLabel}"/>
+                                            <TextBox Grid.Column="1" Text="{Binding SwingCenterPointText, UpdateSourceTrigger=PropertyChanged}" Height="28" Padding="6,3" VerticalContentAlignment="Center"/>
+                                        </Grid>
+
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="120"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="抛竿上滑" Style="{StaticResource FieldLabel}"/>
+                                            <TextBox Grid.Column="1" Text="{Binding CastSwipeText, UpdateSourceTrigger=PropertyChanged}" Height="28" Padding="6,3" VerticalContentAlignment="Center"/>
+                                        </Grid>
+
+                                        <Grid Margin="0,0,0,4">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="120"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="收线上滑" Style="{StaticResource FieldLabel}"/>
+                                            <TextBox Grid.Column="1" Text="{Binding ReelSwipeText, UpdateSourceTrigger=PropertyChanged}" Height="28" Padding="6,3" VerticalContentAlignment="Center"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Grid>
+                            </TabItem>
+                        </TabControl>
+
+                        <Border Grid.Row="2"
+                                BorderBrush="{DynamicResource VeKit.Divider}"
+                                BorderThickness="0,1,0,0"
+                                Padding="16,10,16,12">
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="保存参数"
+                                        Style="{StaticResource PrimaryButton}"
+                                        Command="{Binding SaveSettingsCommand}"/>
+                                <Button Content="恢复默认"
+                                        Style="{StaticResource SecondaryButton}"
+                                        Margin="8,0,0,0"
+                                        Command="{Binding ResetDefaultsCommand}"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- 实时日志卡片 -->
+                <Border Style="{StaticResource CardBorder}" Margin="0,12,0,0">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <Border Grid.Row="0" Padding="16,14,16,12"
+                                BorderBrush="{DynamicResource VeKit.Divider}"
+                                BorderThickness="0,0,0,1">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock Text="执行日志" Style="{StaticResource CardTitle}"/>
+
+                                <Button Grid.Column="1"
+                                        Content="清空"
+                                        Style="{StaticResource SecondaryButton}"
+                                        Height="26"
+                                        Padding="10,0"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Center"
+                                        Command="{Binding ClearLogCommand}"/>
+                            </Grid>
+                        </Border>
+
+                        <Border Grid.Row="1"
+                                Margin="16,12,16,16"
+                                Height="180"
+                                Background="{DynamicResource VeKit.LogBackground}"
+                                CornerRadius="8"
+                                Padding="12,10">
+                            <ListBox ItemsSource="{Binding VisibleLogs}"
+                                     Background="Transparent"
+                                     BorderThickness="0"
+                                     Padding="0"
+                                     HorizontalContentAlignment="Stretch"
+                                     ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                     ScrollViewer.CanContentScroll="True"
+                                     VirtualizingPanel.IsVirtualizing="True"
+                                     VirtualizingPanel.VirtualizationMode="Recycling"
+                                     VirtualizingPanel.ScrollUnit="Pixel"
+                                     controls:ListBoxAutoScrollBehavior.AutoScrollToEnd="True">
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="ListBoxItem">
+                                        <Setter Property="Padding" Value="0"/>
+                                        <Setter Property="Margin" Value="0"/>
+                                        <Setter Property="Background" Value="Transparent"/>
+                                        <Setter Property="BorderThickness" Value="0"/>
+                                        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                        <Setter Property="Focusable" Value="False"/>
+                                        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="ListBoxItem">
+                                                    <ContentPresenter/>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </ListBox.ItemContainerStyle>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,1">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <TextBlock Grid.Column="0"
+                                                       Text="{Binding Timestamp}"
+                                                       FontFamily="Consolas"
+                                                       FontSize="12"
+                                                       Foreground="{DynamicResource VeKit.LogTextTimestamp}"
+                                                       Margin="0,0,10,0"
+                                                       VerticalAlignment="Top"/>
+                                            <TextBlock Grid.Column="1"
+                                                       Text="{Binding Message}"
+                                                       Style="{StaticResource LogMessageText}"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Border>
+                    </Grid>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

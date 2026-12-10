@@ -22,6 +22,13 @@ internal static class Program
             ("AppStatus: 纯枚举状态与属性通知", CoreTests.AppStatus_EnumStateAndNotificationsAsync),
             ("VeKitPathProvider: 模板同步快速跳过与变更更新", CoreTests.VeKitPathProvider_TemplateSyncFastPathAndUpdateAsync),
             ("VeKitBundle: Pipeline JSON 语法与核心模板完整性校验", CoreTests.VeKitBundle_PipelinesValidJsonAndCoreTemplatesExistAsync),
+            ("FishingSettings: 参数解析、边界钳制与 JSON 持久化", CoreTests.FishingSettings_PersistenceParseAndNormalizeAsync),
+            ("FishingVision: 力度条读数、补偿门限与鱼饵面板按钮定位", CoreTests.FishingVision_BarStateCreamRatioAndUseButtonAsync),
+            ("FishingVision: 真实模板金字塔匹配精度验证", CoreTests.FishingVision_BundleTemplatesMatchAccuracyAsync),
+            ("FishingQteSolver: 4字/6字合成 QTE 解码与空白帧防误报", CoreTests.FishingQteSolver_Synthetic4And6CharDecodeAndNoFalsePositiveAsync),
+            ("TaskBatchRunner: 钓鱼任务直连分发且不加载 MAA Pipeline", CoreTests.TaskBatchRunner_FishingTaskDispatchWithoutMaaSessionAsync),
+            ("FishingBotService: 单轮完整状态机模拟（抛竿→提竿→长按→收线→结算）", CoreTests.FishingBotService_EndToEndSingleCycleSimulationAsync),
+            ("FishingBotService: 高压滞回防爆线（开局超标立即降压且未回落不复工）", CoreTests.FishingBotService_HighTensionHysteresisPreventsBurstAsync),
         };
 
         var passed = 0;

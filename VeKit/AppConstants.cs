@@ -9,6 +9,7 @@ namespace VeKit
         public const string CheckInEntry = "DailyCheckInEntry";
         public const string MonthlyCardEntry = "MonthlyCardEntry";
         public const string YuanbaoTreeEntry = "YuanbaoTreeEntry";
+        public const string FishingEntry = "FishingEntry";
 
         public const string TaskIdle = "未执行";
         public const string TaskRunning = "执行中";
@@ -26,6 +27,7 @@ namespace VeKit
             new("日常签到", "领取每日签到奖励", AppConstants.CheckInEntry),
             new("领取月卡/周卡", "领取月卡与周卡每日奖励", AppConstants.MonthlyCardEntry),
             new("领取元宝树", "浇水并领取元宝树奖励", AppConstants.YuanbaoTreeEntry),
+            new("阿超钓鱼", "自动抛竿、提竿、控力收线、QTE 斩杀与换饵（需停在钓鱼界面）", AppConstants.FishingEntry),
         ];
     }
 }

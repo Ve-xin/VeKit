@@ -17,6 +17,7 @@ using Serilog.Core;
 using VeKit.Controls;
 using VeKit.Pages;
 using VeKit.Services;
+using VeKit.Services.Fishing;
 using VeKit.ViewModels;
 using AppLogLevel = VeKit.Models.LogLevel;
 
@@ -162,6 +163,7 @@ public partial class App : Application
         services.AddSingleton<ILogService, LogService>();
         services.AddSingleton<IDeviceService, DeviceService>();
         services.AddSingleton<IMaaTaskSessionFactory, MaaTaskSessionFactory>();
+        services.AddSingleton<IFishingBotService, FishingBotService>();
         services.AddSingleton<ITaskBatchRunner, TaskBatchRunner>();
         services.AddSingleton<IDiagnosticBundleService, DiagnosticBundleService>();
         services.AddSingleton<IDialogService, WpfDialogService>();
@@ -169,16 +171,19 @@ public partial class App : Application
         services.AddSingleton<IShellService, WindowsShellService>();
         services.AddSingleton<IPageProvider>(sp => new DiPageProvider(
             () => sp.GetRequiredService<HomePage>(),
+            () => sp.GetRequiredService<FishingPage>(),
             () => sp.GetRequiredService<SettingsPage>(),
             () => sp.GetRequiredService<HelpPage>()));
 
         services.AddSingleton<HomePageViewModel>();
+        services.AddSingleton<FishingPageViewModel>();
         services.AddSingleton<IAppLifecycleService, AppLifecycleService>();
         services.AddSingleton<SettingsPageViewModel>();
         services.AddSingleton<HelpPageViewModel>();
         services.AddSingleton<MainWindowViewModel>();
 
         services.AddSingleton<HomePage>();
+        services.AddSingleton<FishingPage>();
         services.AddSingleton<SettingsPage>();
         services.AddSingleton<HelpPage>();
         services.AddSingleton<MainWindow>();
