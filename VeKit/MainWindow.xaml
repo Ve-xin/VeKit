@@ -1,0 +1,247 @@
+﻿<hc:Window x:Class="VeKit.MainWindow"
+           xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+           xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+           xmlns:hc="https://handyorg.github.io/handycontrol"
+           Title="VeKit"
+           Icon="pack://application:,,,/VeKit.ico"
+           ShowTitle="False"
+           WindowStartupLocation="CenterScreen"
+           NonClientAreaBackground="{DynamicResource VeKit.Primary}"
+           Background="{DynamicResource VeKit.Background}"
+           Height="700"
+           Width="1100">
+    <hc:Window.NonClientAreaContent>
+        <Border Background="Transparent"
+                hc:WindowAttach.IsDragElement="True">
+            <TextBlock Text="{Binding Title, RelativeSource={RelativeSource AncestorType=hc:Window}}"
+                       Foreground="{DynamicResource VeKit.TextOnPrimary}"
+                       VerticalAlignment="Center"
+                       Margin="10,0,0,0"
+                       FontSize="14"/>
+        </Border>
+    </hc:Window.NonClientAreaContent>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <hc:NotifyIcon x:Name="TrayIcon"
+                       Text="VeKit"
+                       Icon="pack://application:,,,/VeKit.ico"
+                       Visibility="Collapsed"
+                       Click="TrayIcon_RestoreRequested"
+                       MouseDoubleClick="TrayIcon_RestoreRequested">
+            <hc:NotifyIcon.ContextMenu>
+                <ContextMenu Style="{StaticResource TrayContextMenuStyle}">
+                    <MenuItem Header="显示主窗口"
+                              Style="{StaticResource TrayMenuItemStyle}"
+                              Click="TrayMenuShow_Click">
+                        <MenuItem.Icon>
+                            <Path Width="13" Height="13"
+                                  Stretch="Uniform"
+                                  Fill="{DynamicResource VeKit.TextSecondary}"
+                                  Data="M19,4H5C3.89,4 3,4.9 3,6V18A2,2 0 0,0 5,20H19A2,2 0 0,0 21,18V6A2,2 0 0,0 19,4M19,18H5V8H19V18Z"/>
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <Separator Style="{StaticResource TrayMenuSeparatorStyle}"/>
+                    <MenuItem Header="退出 VeKit"
+                              Style="{StaticResource TrayDangerMenuItemStyle}"
+                              Click="TrayMenuExit_Click">
+                        <MenuItem.Icon>
+                            <Path Width="13" Height="13"
+                                  Stretch="Uniform"
+                                  Fill="{DynamicResource VeKit.Danger}"
+                                  Data="M16,17V14H9V10H16V7L21,12L16,17M14,2A2,2 0 0,1 16,4V6H14V4H5V20H14V18H16V20A2,2 0 0,1 14,22H5A2,2 0 0,1 3,20V4A2,2 0 0,1 5,2H14Z"/>
+                        </MenuItem.Icon>
+                    </MenuItem>
+                </ContextMenu>
+            </hc:NotifyIcon.ContextMenu>
+        </hc:NotifyIcon>
+
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="210"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0"
+                    Background="{DynamicResource VeKit.CardBackground}"
+                    BorderBrush="{DynamicResource VeKit.CardBorder}"
+                    BorderThickness="0,0,1,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Padding="20,22,20,20">
+                        <StackPanel Orientation="Horizontal">
+                            <Border Width="36" Height="36" CornerRadius="9"
+                                    Background="{DynamicResource VeKit.Primary}">
+                                <TextBlock Text="V"
+                                           Foreground="{DynamicResource VeKit.TextOnPrimary}"
+                                           FontSize="18"
+                                           FontWeight="Bold"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="VeKit"
+                                           FontSize="16"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource VeKit.TextPrimary}"/>
+                                <TextBlock Text="客户端"
+                                           FontSize="11"
+                                           Foreground="{DynamicResource VeKit.TextTertiary}"
+                                           Margin="0,1,0,0"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <ListBox x:Name="NavList"
+                             Grid.Row="1"
+                             ItemsSource="{Binding NavItems}"
+                             SelectedItem="{Binding SelectedNavItem, Mode=TwoWay}"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             Padding="8,4"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                             HorizontalContentAlignment="Stretch">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Height" Value="42"/>
+                                <Setter Property="Margin" Value="0,2"/>
+                                <Setter Property="Padding" Value="0"/>
+                                <Setter Property="Cursor" Value="Hand"/>
+                                <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <Grid>
+                                                <Border x:Name="Bd"
+                                                        Background="Transparent"
+                                                        CornerRadius="8"
+                                                        Margin="8,0"/>
+                                                <Border x:Name="Indicator"
+                                                        Width="3" Height="18"
+                                                        CornerRadius="1.5"
+                                                        Background="Transparent"
+                                                        HorizontalAlignment="Left"
+                                                        Margin="8,0,0,0"/>
+                                                <ContentPresenter Margin="24,0,12,0"
+                                                                  VerticalAlignment="Center"
+                                                                  HorizontalAlignment="Left"/>
+                                            </Grid>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Bd" Property="Background"
+                                                            Value="{DynamicResource VeKit.Hover}"/>
+                                                </Trigger>
+                                                <Trigger Property="IsSelected" Value="True">
+                                                    <Setter TargetName="Bd" Property="Background"
+                                                            Value="{DynamicResource VeKit.PrimarySoft}"/>
+                                                    <Setter TargetName="Indicator" Property="Background"
+                                                            Value="{DynamicResource VeKit.Primary}"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Path x:Name="Icon"
+                                          Data="{Binding IconGeometry}"
+                                          Width="18" Height="18"
+                                          Stretch="Uniform"
+                                          Fill="{DynamicResource VeKit.TextSecondary}"
+                                          VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="Label"
+                                               Text="{Binding Name}"
+                                               Margin="12,0,0,0"
+                                               FontSize="13"
+                                               Foreground="{DynamicResource VeKit.TextSecondary}"
+                                               VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"
+                                                 Value="True">
+                                        <Setter TargetName="Icon" Property="Fill"
+                                                Value="{DynamicResource VeKit.Primary}"/>
+                                        <Setter TargetName="Label" Property="Foreground"
+                                                Value="{DynamicResource VeKit.Primary}"/>
+                                        <Setter TargetName="Label" Property="FontWeight" Value="SemiBold"/>
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <Border Grid.Row="2"
+                            BorderBrush="{DynamicResource VeKit.Divider}"
+                            BorderThickness="0,1,0,0"
+                            Padding="20,12">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="6" Height="6" Fill="{DynamicResource VeKit.SuccessDot}"
+                                     VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBlock Text="{Binding AppVersionText}"
+                                       FontSize="11"
+                                       Foreground="{DynamicResource VeKit.TextHint}"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <ContentControl x:Name="MainContentHost"
+                            Grid.Column="1"
+                            Background="{DynamicResource VeKit.Background}"
+                            Focusable="False"/>
+        </Grid>
+
+        <Border Grid.Row="1"
+                Background="{DynamicResource VeKit.CardBackground}"
+                BorderBrush="{DynamicResource VeKit.CardBorder}"
+                BorderThickness="0,1,0,0"
+                Padding="12,0">
+            <Grid Height="28">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,18,0">
+                        <Ellipse Tag="{Binding Status.AdbLevel}"
+                                 Style="{StaticResource AdbStatusDot}"
+                                 Margin="0,0,6,0"/>
+                        <TextBlock Text="{Binding Status.AdbServiceText}"
+                                   VerticalAlignment="Center" FontSize="12"
+                                   Foreground="{DynamicResource VeKit.TextSecondary}"/>
+                    </StackPanel>
+
+                    <TextBlock Text="{Binding Status.ConnectedDeviceText}"
+                               VerticalAlignment="Center" FontSize="12"
+                               Foreground="{DynamicResource VeKit.TextSecondary}"
+                               Margin="0,0,18,0"/>
+
+                    <TextBlock Text="{Binding Status.TaskStatusText}"
+                               VerticalAlignment="Center" FontSize="12"
+                               Foreground="{DynamicResource VeKit.TextSecondary}"/>
+                </StackPanel>
+
+                <TextBlock Grid.Column="1"
+                           Text="三国杀 · VeKit Client · Veeeee"
+                           VerticalAlignment="Center" FontSize="12"
+                           Foreground="{DynamicResource VeKit.TextHint}"/>
+            </Grid>
+        </Border>
+    </Grid>
+</hc:Window>

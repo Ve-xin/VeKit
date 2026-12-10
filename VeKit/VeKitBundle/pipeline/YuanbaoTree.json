@@ -1,0 +1,117 @@
+﻿{
+  "YuanbaoTreeEntry": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "General/daily_entry.png",
+        "roi": [ 1198, 628, 82, 92 ],
+        "threshold": 0.8
+      }
+    },
+    "action": { "type": "Click" },
+    "next": [ "YuanbaoTreeClickIcon" ]
+  },
+
+  "YuanbaoTreeClickIcon": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "YuanbaoTree/tree_icon.png",
+        "roi": [ 388, 412, 110, 68 ],
+        "threshold": 0.8
+      }
+    },
+    "action": { "type": "Click" },
+    "post_delay": 1000,
+    "next": [ "YuanbaoTreeWater", "YuanbaoTreeCheckReceive", "YuanbaoTreeCollectCoins" ]
+  },
+
+  "YuanbaoTreeCheckReceive": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "YuanbaoTree/received_flag.png",
+        "roi": [ 400, 283, 476, 48 ],
+        "threshold": 0.8
+      }
+    },
+    "action": { "type": "DoNothing" },
+    "next": [ "YuanbaoTreeReturnHome" ]
+  },
+
+  "YuanbaoTreeWater": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "YuanbaoTree/water_btn.png",
+        "roi": [ 134, 33, 132, 142 ],
+        "threshold": 0.8
+      }
+    },
+    "action": { "type": "Click" },
+    "post_delay": 2000,
+    "next": [ "YuanbaoTreeCollectCoins" ]
+  },
+
+  "YuanbaoTreeCollectCoins": {
+    "recognition": {
+      "type": "DirectHit"
+    },
+    "action": { "type": "DoNothing" },
+    "next": [ "ClickLargeCoin", "ClickSmallCoin", "YuanbaoTreeCheckAfter" ]
+  },
+
+  "ClickLargeCoin": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "YuanbaoTree/large_coin.png",
+        "roi": [ 0, 0, 1280, 720 ],
+        "threshold": 0.8
+      }
+    },
+    "action": { "type": "Click" },
+    "post_delay": 500,
+    "next": [ "YuanbaoTreeCollectCoins" ]
+  },
+
+  "ClickSmallCoin": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "YuanbaoTree/small_coin.png",
+        "roi": [ 0, 0, 1280, 720 ],
+        "threshold": 0.8
+      }
+    },
+    "action": { "type": "Click" },
+    "post_delay": 500,
+    "next": [ "YuanbaoTreeCollectCoins" ]
+  },
+
+  "YuanbaoTreeCheckAfter": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "YuanbaoTree/received_flag.png",
+        "roi": [ 400, 283, 476, 48 ],
+        "threshold": 0.8
+      }
+    },
+    "action": { "type": "DoNothing" },
+    "next": [ "YuanbaoTreeReturnHome" ]
+  },
+
+  "YuanbaoTreeReturnHome": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "General/back_btn.png",
+        "roi": [ 1194, 31, 86, 60 ],
+        "threshold": 0.8
+      }
+    },
+    "action": { "type": "Click" },
+    "next": []
+  }
+}

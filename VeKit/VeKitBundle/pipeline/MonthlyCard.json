@@ -1,0 +1,130 @@
+﻿{
+  "MonthlyCardEntry": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "MonthlyCard/entry_btn.png",
+        "roi": [ 1038, 37, 82, 45 ],
+        "threshold": 0.8
+      }
+    },
+    "action": { "type": "Click" },
+    "post_delay": 1000,
+    "next": [ "CheckMonthlyUnbought" ]
+  },
+
+  "CheckMonthlyUnbought": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "MonthlyCard/monthly_unbought.png",
+        "roi": [ 459, 552, 306, 88 ],
+        "threshold": 0.8
+      }
+    },
+    "action": { "type": "DoNothing" },
+    "timeout": 1000,
+    "next": [ "ClickWeeklyTab" ],
+    "on_error": [ "CheckMonthlyClaimed" ]
+  },
+
+  "CheckMonthlyClaimed": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "MonthlyCard/monthly_unclaimed.png",
+        "roi": [ 0, 0, 1280, 720 ],
+        "threshold": 0.8
+      }
+    },
+    "action": { "type": "DoNothing" },
+    "timeout": 1000,
+    "next": [ "ClickMonthlyClaim" ],
+    "on_error": [ "ClickWeeklyTab" ]
+  },
+
+  "ClickMonthlyClaim": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "MonthlyCard/monthly_claim_btn.png",
+        "roi": [ 0, 0, 1280, 720 ],
+        "threshold": 0.8
+      }
+    },
+    "action": { "type": "Click" },
+    "post_delay": 1000,
+    "next": [ "ClickWeeklyTab" ]
+  },
+
+  "ClickWeeklyTab": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "MonthlyCard/weekly_tab.png",
+        "roi": [ 25, 302, 66, 149 ],
+        "threshold": 0.8
+      }
+    },
+    "action": { "type": "Click" },
+    "post_delay": 1000,
+    "next": [ "CheckWeeklyUnbought" ]
+  },
+
+  "CheckWeeklyUnbought": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "MonthlyCard/weekly_unbought.png",
+        "roi": [ 468, 555, 285, 89 ],
+        "threshold": 0.8
+      }
+    },
+    "action": { "type": "DoNothing" },
+    "timeout": 1000,
+    "next": [ "MonthlyCardReturnHome" ],
+    "on_error": [ "CheckWeeklyClaimed" ]
+  },
+
+  "CheckWeeklyClaimed": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "MonthlyCard/weekly_unclaimed.png",
+        "roi": [ 0, 0, 1280, 720 ],
+        "threshold": 0.8
+      }
+    },
+    "action": { "type": "DoNothing" },
+    "timeout": 1000,
+    "next": [ "ClickWeeklyClaim" ],
+    "on_error": [ "MonthlyCardReturnHome" ]
+  },
+
+  "ClickWeeklyClaim": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "MonthlyCard/weekly_claim_btn.png",
+        "roi": [ 0, 0, 1280, 720 ],
+        "threshold": 0.8
+      }
+    },
+    "action": { "type": "Click" },
+    "post_delay": 1000,
+    "next": [ "MonthlyCardReturnHome" ]
+  },
+
+  "MonthlyCardReturnHome": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "General/back_btn.png",
+        "roi": [ 1194, 31, 86, 60 ],
+        "threshold": 0.8
+      }
+    },
+    "action": { "type": "Click" },
+    "next": []
+  }
+}

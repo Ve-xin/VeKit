@@ -1,0 +1,83 @@
+﻿{
+  "DailyCheckInEntry": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "General/daily_entry.png",
+        "roi": [ 1198, 628, 82, 92 ],
+        "threshold": 0.8
+      }
+    },
+    "action": { "type": "Click" },
+    "next": [ "DailyCheckInClickIcon" ]
+  },
+
+  "DailyCheckInClickIcon": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "DailyCheckIn/checkin_icon.png",
+        "roi": [ 266, 412, 88, 64 ],
+        "threshold": 0.8
+      }
+    },
+    "action": { "type": "Click" },
+    "post_delay": 1000,
+    "next": [ "DailyCheckInCheckStatus", "DailyCheckInClickSign" ]
+  },
+
+  "DailyCheckInCheckStatus": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "DailyCheckIn/signed_flag.png",
+        "roi": [ 225, 520, 246, 35 ],
+        "threshold": 0.8
+      }
+    },
+    "action": { "type": "DoNothing" },
+    "next": [ "DailyCheckInReturnHome" ]
+  },
+
+  "DailyCheckInClickSign": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "DailyCheckIn/sign_btn.png",
+        "roi": [ 214, 523, 263, 99 ],
+        "threshold": 0.8
+      }
+    },
+    "action": { "type": "Click" },
+    "post_delay": 1000,
+    "next": [ "DailyCheckInVerifySign" ]
+  },
+
+  "DailyCheckInVerifySign": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "DailyCheckIn/signed_flag.png",
+        "roi": [ 225, 520, 246, 35 ],
+        "threshold": 0.8
+      }
+    },
+    "action": { "type": "DoNothing" },
+    "next": [ "DailyCheckInReturnHome" ],
+    "on_error": [ "DailyCheckInClickSign" ],
+    "maxTimes": 3
+  },
+
+  "DailyCheckInReturnHome": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "General/back_btn.png",
+        "roi": [ 1194, 31, 86, 60 ],
+        "threshold": 0.8
+      }
+    },
+    "action": { "type": "Click" },
+    "next": []
+  }
+}

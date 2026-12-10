@@ -1,0 +1,144 @@
+﻿<UserControl x:Class="VeKit.Pages.HelpPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d"
+             d:DesignHeight="450" d:DesignWidth="800">
+
+    <UserControl.Resources>
+        <Style x:Key="StepTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource VeKit.TextPrimary}"/>
+        </Style>
+
+        <Style x:Key="StepBody" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="LineHeight" Value="20"/>
+            <Setter Property="Foreground" Value="{DynamicResource VeKit.TextSecondary}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Background="Transparent">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="16">
+
+                <Border Style="{StaticResource CardBorder}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <Border Grid.Row="0" Padding="16,14,16,12"
+                                BorderBrush="{DynamicResource VeKit.Divider}"
+                                BorderThickness="0,0,0,1">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="使用步骤" Style="{StaticResource CardTitle}"/>
+                                <TextBlock Text="从初次准备、连接设备到任务执行与排查反馈的完整流程"
+                                           Margin="10,0,0,0"
+                                           Style="{StaticResource CardSubTitle}"/>
+                            </StackPanel>
+                        </Border>
+
+                        <StackPanel Grid.Row="1" Margin="16,18,16,18">
+                            <ItemsControl ItemsSource="{Binding Steps}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,0,0,20">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <Border Width="28" Height="28"
+                                                    CornerRadius="14"
+                                                    Background="{DynamicResource VeKit.PrimarySoft}"
+                                                    VerticalAlignment="Top"
+                                                    Margin="0,0,14,0">
+                                                <TextBlock Text="{Binding Index}"
+                                                           FontSize="12"
+                                                           FontWeight="Bold"
+                                                           Foreground="{DynamicResource VeKit.Primary}"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center"/>
+                                            </Border>
+
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock Text="{Binding Title}"
+                                                           Style="{StaticResource StepTitle}"/>
+                                                <TextBlock Text="{Binding Description}"
+                                                           Style="{StaticResource StepBody}"
+                                                           Margin="0,4,0,0"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Border Style="{StaticResource CardBorder}" Margin="0,12,0,0">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <Border Grid.Row="0" Padding="16,14,16,12"
+                                BorderBrush="{DynamicResource VeKit.Divider}"
+                                BorderThickness="0,0,0,1">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="常见问题" Style="{StaticResource CardTitle}"/>
+                                <TextBlock Text="遇到问题先看这里"
+                                           Margin="10,0,0,0"
+                                           Style="{StaticResource CardSubTitle}"/>
+                            </StackPanel>
+                        </Border>
+
+                        <StackPanel Grid.Row="1" Margin="16,16,16,16">
+                            <StackPanel Margin="0,0,0,14">
+                                <TextBlock Text="扫描不到模拟器？" Style="{StaticResource StepTitle}"/>
+                                <TextBlock Text="请确认模拟器已启动，并在其设置中开启 ADB 调试。若仍无法识别，尝试以管理员身份运行 VeKit。"
+                                           Style="{StaticResource StepBody}"
+                                           Margin="0,4,0,0"/>
+                            </StackPanel>
+
+                            <StackPanel Margin="0,0,0,14">
+                                <TextBlock Text="连接超时怎么办？" Style="{StaticResource StepTitle}"/>
+                                <TextBlock Text="检查对应行的 ADB 端口是否与模拟器实际端口一致。多开实例的端口通常是连续递增的，可逐一尝试。"
+                                           Style="{StaticResource StepBody}"
+                                           Margin="0,4,0,0"/>
+                            </StackPanel>
+
+                            <StackPanel Margin="0,0,0,14">
+                                <TextBlock Text="为什么没有自动连接？" Style="{StaticResource StepTitle}"/>
+                                <TextBlock Text="识别过程只负责发现设备，不会自动建立 ADB 连接。这是刻意设计，避免误连非目标实例。请手动点击对应行的「连接」。"
+                                           Style="{StaticResource StepBody}"
+                                           Margin="0,4,0,0"/>
+                            </StackPanel>
+
+                            <StackPanel Margin="0,0,0,14">
+                                <TextBlock Text="为什么任务运行中无法重新扫描或断开设备？" Style="{StaticResource StepTitle}"/>
+                                <TextBlock Text="任务执行期间正在占用当前设备的 ADB 控制器，直接断开或重扫会导致底层连接异常。请先点击「停止执行」，待任务停止后再切换或断开设备。"
+                                           Style="{StaticResource StepBody}"
+                                           Margin="0,4,0,0"/>
+                            </StackPanel>
+
+                            <StackPanel>
+                                <TextBlock Text="遇到异常或识别失败如何反馈？" Style="{StaticResource StepTitle}"/>
+                                <TextBlock Text="请前往「设置 → 日志与数据路径」，点击「一键打包诊断日志（zip）」生成压缩包并附在问题反馈中。导出的配置会自动脱敏，日志不会自动上传。"
+                                           Style="{StaticResource StepBody}"
+                                           Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>
